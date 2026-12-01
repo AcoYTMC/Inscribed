@@ -53,13 +53,6 @@ loom {
     accessWidenerPath = file("src/main/resources/inscribed.classtweaker")
 
     runs {
-        client {
-            client()
-            // If enabled this you can hotswap basally anything
-            // Requires a JetBrains runtime!
-            jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
-        }
-
         create("FixedClient") {
             client()
             generateRunConfig = true
