@@ -58,7 +58,7 @@ public class ModEnchantmentProvider {
                         simpleDefinition(items.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE), EquipmentSlotGroup.MAINHAND, EquipmentSlotGroup.OFFHAND)
                 )
                 .withEffect(ModEnchantmentEffectComponents.RICOSHATTER)
-                .withEffect(EnchantmentEffectComponents.PROJECTILE_PIERCING, new AddValue(LevelBasedValue.perLevel(1.0F)))
+                .withEffect(EnchantmentEffectComponents.PROJECTILE_PIERCING, new AddValue(LevelBasedValue.perLevel(3.0F)))
         );
 
     }
