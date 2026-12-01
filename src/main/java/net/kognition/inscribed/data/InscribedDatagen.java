@@ -9,6 +9,7 @@ import net.kognition.inscribed.data.provider.server.ModDynamicRegistryProvider;
 import net.kognition.inscribed.data.provider.server.ModEnchantmentProvider;
 import net.kognition.inscribed.data.provider.server.ModRecipeProvider;
 import net.kognition.inscribed.data.provider.server.tags.ModBlockTagsProvider;
+import net.kognition.inscribed.data.provider.server.tags.ModEnchantmentTagsProvider;
 import net.kognition.inscribed.data.provider.server.tags.ModItemTagsProvider;
 import net.kognition.inscribed.impl.Inscribed;
 import net.kognition.inscribed.impl.index.data.ModBlockTransformers;
@@ -29,6 +30,7 @@ public class InscribedDatagen implements DataGeneratorEntrypoint {
         // Server
         pack.addProvider(ModBlockTagsProvider::new);
         pack.addProvider(ModItemTagsProvider::new);
+        pack.addProvider(ModEnchantmentTagsProvider::new);
 
         pack.addProvider(ModRecipeProvider::new);
 
