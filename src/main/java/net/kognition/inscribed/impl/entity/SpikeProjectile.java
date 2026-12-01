@@ -1,13 +1,16 @@
 package net.kognition.inscribed.impl.entity;
 
-import net.acoyt.acornlib.impl.index.AcornSounds;
 import net.kognition.inscribed.impl.index.ModEntities;
 import net.kognition.inscribed.impl.index.data.ModDamageTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -19,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -29,7 +33,13 @@ import org.jspecify.annotations.Nullable;
  */
 public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractArrow {
     private static final EntityDataAccessor<ItemStack> RENDER_STACK = SynchedEntityData.defineId(SpikeProjectile.class, EntityDataSerializers.ITEM_STACK);
-    public int iteration = 0;
+    public static final int MAX_SPLITS = 2;
+    public static final int SPLIT_AMOUNT = 2;
+    public static final String GENERATION_KEY = "generation";
+    public static final double POST_SPLIT_VELOCITY_SCALER = 0.45;
+
+    public byte generation = 0;
+
 
     public SpikeProjectile(EntityType<? extends AbstractArrow> type, Level level) {
         super(type, level);
@@ -60,9 +70,16 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
     }
 
     @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte(GENERATION_KEY, generation);
+    }
+
+    @Override
     protected void readAdditionalSaveData(final ValueInput input) {
         super.readAdditionalSaveData(input);
         setRenderStack(getPickupItem());
+        generation = input.getByteOr(GENERATION_KEY, (byte) 0);
     }
 
     @Override
@@ -75,6 +92,13 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
         if (!(hitResult instanceof BlockHitResult hit)) {
             return;
         }
+        hitAndSplit(hit);
+    }
+
+    private void hitAndSplit(BlockHitResult hit) {
+        if (hit.getType() == HitResult.Type.MISS) {
+            return;
+        }
         Direction direction = hit.getDirection();
         var dirNormal = direction.getUnitVec3();
         var isBorder = hit.isWorldBorderHit();
@@ -84,41 +108,50 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
                 dirNormal.scale(
                         dirNormal.dot(delta) / dirNormal.dot(dirNormal)
                 ).scale(-2.0)
-        ).scale(isBorder ? 1.0 : 0.85);
-        if (iteration < 3) {
+        ).scale(isBorder ? 0.85 : POST_SPLIT_VELOCITY_SCALER);
+        Vec3 hitPos = hit.getLocation();
+        if (generation < MAX_SPLITS) {
+            split(reflectedDelta, hitPos.add(dirNormal.scale(0.2)));
+            if (isBorder) {
+                playSound(SoundEvents.TRIDENT_THROW.value(), 2.5f, 0.4f);
+            }
+        } else {
             var stack = getRenderStack();
             var breakSound = stack.get(DataComponents.BREAK_SOUND);
             if (stack.getItem() instanceof BlockItem blockItem) {
                 var block = blockItem.getBlock();
-                playSound(block.defaultBlockState().getSoundType().getBreakSound(), 1f, 1f);
+                var state = block.defaultBlockState();
+                playSound(state.getSoundType().getBreakSound(), 1f, 1f);
+                if (level() instanceof ServerLevel level) {
+                    level.sendParticles(
+                            new BlockParticleOption(ParticleTypes.BLOCK, state),
+                            hitPos.x, hitPos.y, hitPos.z,
+                            24,
+                            0.15, 0.15, 0.15,
+                            1.0
+                    );
+                }
             } else if (breakSound != null) playSound(breakSound.value(), 1f, 1f);
-
-            split(reflectedDelta);
-        } else {
-            // TODO do break anim
-        }
-        if (isBorder) {
-            playSound(AcornSounds.CLOWN_ACO_PLUSH_HONK, 5f, 1f);
         }
 
         discard();
     }
 
-    private void split(Vec3 reflectedDelta) {
+    private void split(Vec3 reflectedDelta, Vec3 position) {
         float maxAngle = 30f;
         float angleStep = (float) (2.0F * maxAngle / (0.45 - 1f));
         float direction = 1.0F;
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < SPLIT_AMOUNT; i++) {
             var spike = new SpikeProjectile(level(), (LivingEntity) getOwner(), getPickupItem(), getWeaponItem());
-            spike.setPos(position());
-            spike.iteration = iteration + 1;
+            spike.setPos(position);
+            spike.generation = (byte) (generation + 1);
             float angle = direction * ((i + 1) / 2f) * angleStep;
             spike.setDeltaMovement(reflectedDelta.add(this.random.triangle(0.0, 0.0172275 * angle)));
 
             var movement = spike.getDeltaMovement();
-            float yRot = (float) (Mth.atan2(movement.x, movement.z) * 180.0F / (float) Math.PI);
-            float xRot = (float) (Mth.atan2(movement.y, movement.horizontalDistance()) * 180.0F / (float) Math.PI);
+            float yRot = (float) (Mth.atan2(movement.x, movement.z) * Mth.RAD_TO_DEG);
+            float xRot = (float) (Mth.atan2(movement.y, movement.horizontalDistance()) * Mth.RAD_TO_DEG);
             spike.setXRot(xRot);
             spike.setYRot(yRot);
 
