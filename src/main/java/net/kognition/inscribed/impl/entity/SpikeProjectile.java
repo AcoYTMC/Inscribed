@@ -2,6 +2,7 @@ package net.kognition.inscribed.impl.entity;
 
 import net.kognition.inscribed.impl.index.ModEntities;
 import net.kognition.inscribed.impl.index.data.ModDamageTypes;
+import net.kognition.inscribed.mixin.enchant.AbstractArrowAccessor;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -37,6 +38,7 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
     public static final int SPLIT_AMOUNT = 2;
     public static final String GENERATION_KEY = "generation";
     public static final double POST_SPLIT_VELOCITY_SCALER = 0.45;
+    public static final double GEN_DAMAGE_SCALER = 0.65;
 
     public byte generation = 0;
 
@@ -146,6 +148,7 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
             var spike = new SpikeProjectile(level(), (LivingEntity) getOwner(), getPickupItem(), getWeaponItem());
             spike.setPos(position);
             spike.generation = (byte) (generation + 1);
+            spike.setBaseDamage(((AbstractArrowAccessor) this).inscribed$getBaseDamage() * GEN_DAMAGE_SCALER);
             float angle = direction * ((i + 1) / 2f) * angleStep;
             spike.setDeltaMovement(reflectedDelta.add(this.random.triangle(0.0, 0.0172275 * angle)));
 
