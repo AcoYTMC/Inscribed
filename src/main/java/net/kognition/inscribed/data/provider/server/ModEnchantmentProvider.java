@@ -2,6 +2,7 @@ package net.kognition.inscribed.data.provider.server;
 
 import net.kognition.inscribed.impl.index.ModEnchantmentEffectComponents;
 import net.kognition.inscribed.impl.index.data.ModEnchantments;
+import net.kognition.inscribed.impl.index.tag.ModEnchantmentTags;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -22,36 +23,43 @@ public class ModEnchantmentProvider {
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         var items = context.lookup(Registries.ITEM);
         var enchantments = context.lookup(Registries.ENCHANTMENT);
+        var excusiveSet = enchantments.getOrThrow(ModEnchantmentTags.EXCLUSIVE);
         register(context, ModEnchantments.SIPHON, Enchantment
                 .enchantment(
                         simpleDefinition(items.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE), EquipmentSlotGroup.HEAD)
                 )
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.VENDETTA, Enchantment
                 .enchantment(
                         simpleDefinition(items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE), EquipmentSlotGroup.MAINHAND, EquipmentSlotGroup.OFFHAND)
                 )
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.HUNTER, Enchantment
                 .enchantment(
                         simpleDefinition(items.getOrThrow(ItemTags.HEAD_ARMOR_ENCHANTABLE), EquipmentSlotGroup.HEAD)
                 )
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.WEAVING, Enchantment
                 .enchantment(
                         simpleDefinition(items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE), EquipmentSlotGroup.CHEST)
                 )
                 .withEffect(ModEnchantmentEffectComponents.WEAVING)
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.LASSO, Enchantment
                 .enchantment(
                         simpleDefinition(items.getOrThrow(ItemTags.CROSSBOW_ENCHANTABLE), EquipmentSlotGroup.MAINHAND, EquipmentSlotGroup.OFFHAND)
                 )
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.THRUST, Enchantment
                 .enchantment( // TODO add a spears tag
                         simpleDefinition(items.getOrThrow(ItemTags.LUNGE_ENCHANTABLE), EquipmentSlotGroup.MAINHAND)
                 )
+                .exclusiveWith(excusiveSet)
         );
         register(context, ModEnchantments.RICOSHATTER, Enchantment
                 .enchantment(
@@ -59,6 +67,7 @@ public class ModEnchantmentProvider {
                 )
                 .withEffect(ModEnchantmentEffectComponents.RICOSHATTER)
                 .withEffect(EnchantmentEffectComponents.PROJECTILE_PIERCING, new AddValue(LevelBasedValue.perLevel(3.0F)))
+                .exclusiveWith(excusiveSet)
         );
 
     }

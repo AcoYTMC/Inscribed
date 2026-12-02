@@ -3,6 +3,7 @@
   "description": {
     "translate": "enchantment.inscribed.lasso"
   },
+  "exclusive_set": "#inscribed:exclusive_set/inscribed",
   "max_cost": {
     "base": 65,
     "per_level_above_first": 0
