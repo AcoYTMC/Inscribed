@@ -25,6 +25,9 @@ public class Inscribed implements ModInitializer {
 
     public static final ResourceKey<Registry<PearlType>> PEARL_DATA_KEY = ResourceKey.createRegistryKey(id("pearl_types"));
 
+    public static Identifier WEAVING_DRAG_ID = Inscribed.id("enchantment.weaving.drag");
+    public static Identifier WEAVING_FALL_DAMAGE_ID = Inscribed.id("enchantment.weaving.fall_damage");
+
     public void onInitialize() {
         // Initialization
         ModBlockEntities.init();

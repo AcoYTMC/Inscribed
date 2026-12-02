@@ -1,27 +1,29 @@
 {
-  "required": true,
-  "package": "net.kognition.inscribed.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "mixins": [
-      "enchant.AbstractArrowAccessor",
-    "ExperienceOrbMixin",
-    "FallingBlockEntityMixin",
-    "FeatureElementMixin",
-    "PlayerMixin",
-    "ToolMaterialMixin",
-    "enchant.AbstractArrowMixin",
-    "enchant.CrossbowItemMixin",
-    "enchant.EnchantmentHelperMixin",
-    "enchant.PlayerMixin",
-    "enchant.hide.CreativeModeTabsMixin",
-    "enchant.hide.ResourceArgumentMixin",
-    "enchant.hide.TagEntryAccessor",
-    "enchant.hide.TagLoaderMixin"
-  ],
-  "client": [
-    "client.GuiGraphicsExtractorMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+    "required": true,
+    "package": "net.kognition.inscribed.mixin",
+    "compatibilityLevel": "JAVA_25",
+    "mixins": [
+        "ExperienceOrbMixin",
+        "FallingBlockEntityMixin",
+        "FeatureElementMixin",
+        "PlayerMixin",
+        "ToolMaterialMixin",
+        "enchant.AbstractArrowAccessor",
+        "enchant.AbstractArrowMixin",
+        "enchant.CrossbowItemMixin",
+        "enchant.EnchantmentHelperMixin",
+        "enchant.LivingEntityMixin",
+        "enchant.PlayerMixin",
+        "enchant.WebBlockMixin",
+        "enchant.hide.CreativeModeTabsMixin",
+        "enchant.hide.ResourceArgumentMixin",
+        "enchant.hide.TagEntryAccessor",
+        "enchant.hide.TagLoaderMixin"
+    ],
+    "client": [
+        "client.GuiGraphicsExtractorMixin"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    }
 }
