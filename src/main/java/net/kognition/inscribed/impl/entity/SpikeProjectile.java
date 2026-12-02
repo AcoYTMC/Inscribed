@@ -106,14 +106,9 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
         var isBorder = hit.isWorldBorderHit();
 
         Vec3 delta = getDeltaMovement();
-        Vec3 reflectedDelta = delta.add(
-                dirNormal.scale(
-                        dirNormal.dot(delta) / dirNormal.dot(dirNormal)
-                ).scale(-2.0)
-        ).scale(isBorder ? 0.85 : POST_SPLIT_VELOCITY_SCALER);
         Vec3 hitPos = hit.getLocation();
         if (generation < MAX_SPLITS) {
-            split(reflectedDelta, hitPos.add(dirNormal.scale(0.2)));
+            split(delta, dirNormal, hitPos.add(dirNormal.scale(0.2)));
             if (isBorder) {
                 playSound(SoundEvents.TRIDENT_THROW.value(), 2.5f, 0.4f);
             }
@@ -139,18 +134,23 @@ public class SpikeProjectile extends AbstractArrow implements ExtendedAbstractAr
         discard();
     }
 
-    private void split(Vec3 reflectedDelta, Vec3 position) {
-        float maxAngle = 30f;
-        float angleStep = (float) (2.0F * maxAngle / (0.45 - 1f));
-        float direction = 1.0F;
+    private void split(Vec3 moveDelta, Vec3 normal, Vec3 position) {
+        float[] angles = {157.5f * Mth.DEG_TO_RAD, 202.5f * Mth.DEG_TO_RAD};
 
         for (int i = 0; i < SPLIT_AMOUNT; i++) {
             var spike = new SpikeProjectile(level(), (LivingEntity) getOwner(), getPickupItem(), getWeaponItem());
             spike.setPos(position);
             spike.generation = (byte) (generation + 1);
             spike.setBaseDamage(((AbstractArrowAccessor) this).inscribed$getBaseDamage() * GEN_DAMAGE_SCALER);
-            float angle = direction * ((i + 1) / 2f) * angleStep;
-            spike.setDeltaMovement(reflectedDelta.add(this.random.triangle(0.0, 0.0172275 * angle)));
+            float angle = angles[i];
+            var angleCos = Mth.cos(angle);
+            var p1 = normal.scale(moveDelta.dot(normal) * (1 - angleCos));
+            var p2 = moveDelta.scale(angleCos);
+            var p3 = normal.cross(moveDelta).scale(Mth.sin(angle));
+            var newDelta = p1.add(p2).add(p3);
+
+            boolean isBorder = false;
+            spike.setDeltaMovement(newDelta.scale(-1).scale(isBorder ? 0.85 : (POST_SPLIT_VELOCITY_SCALER * Math.max(generation, 1))));
 
             var movement = spike.getDeltaMovement();
             float yRot = (float) (Mth.atan2(movement.x, movement.z) * Mth.RAD_TO_DEG);
